@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - TaskMaster{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h1 class="mb-4">
+            {% if current_user.is_authenticated %}
+            我的任务
+            <a href="{{ url_for('new_task') }}" class="btn btn-primary btn-sm float-end">新建任务</a>
+            {% else %}
+            欢迎使用 TaskMaster
+            {% endif %}
+        </h1>
+
+        {% if not current_user.is_authenticated %}
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <h2 class="card-title">简单易用的任务管理工具</h2>
+                <p class="card-text">帮助您高效管理日常任务，提高工作效率</p>
+                <div class="mt-4">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">立即注册</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">已有账号？登录</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <h3>📝</h3>
+                        <h5 class="card-title">创建任务</h5>
+                        <p class="card-text">快速添加和描述您的任务</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <h3>✅</h3>
+                        <h5 class="card-title">跟踪进度</h5>
+                        <p class="card-text">标记任务完成状态</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <h3>🗑️</h3>
+                        <h5 class="card-title">轻松管理</h5>
+                        <p class="card-text">随时编辑或删除任务</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- 任务列表 -->
+        {% if tasks %}
+        <div class="list-group">
+            {% for task in tasks %}
+            <div class="list-group-item list-group-item-action mb-2">
+                <div class="d-flex w-100 justify-content-between align-items-center">
+                    <div>
+                        <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="POST"
+                            class="d-inline me-2">
+                            <button type="submit"
+                                class="btn btn-sm {% if task.is_completed %}btn-success{% else %}btn-outline-secondary{% endif %}">
+                                {% if task.is_completed %}✓{% else %}○{% endif %}
+                            </button>
+                        </form>
+
+                        <h5 class="mb-1 {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}">
+                            {{ task.title }}
+                        </h5>
+
+                        {% if task.description %}
+                        <p class="mb-1 {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}">
+                            {{ task.description }}
+                        </p>
+                        {% endif %}
+
+                        <small class="text-muted">
+                            创建于：{{ task.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </small>
+                    </div>
+
+                    <div class="btn-group">
+                        <a href="{{ url_for('edit_task', task_id=task.id) }}"
+                            class="btn btn-sm btn-outline-primary">编辑</a>
+
+                        <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('确定要删除这个任务吗？')">
+                                删除
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <h3 class="text-muted">您还没有任何任务</h3>
+            <p class="lead">开始创建您的第一个任务吧！</p>
+            <a href="{{ url_for('new_task') }}" class="btn btn-primary btn-lg mt-3">创建第一个任务</a>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
